@@ -211,6 +211,14 @@ async function startServer() {
   app.use('/.netlify/functions/api', router);
   app.use('/api', router);
 
+  // Return JSON for unmatched API routes (avoid HTML pages in JSON calls)
+  app.use('/.netlify/functions/api', (req, res) => {
+    res.status(404).json({ error: 'API route not found' });
+  });
+  app.use('/api', (req, res) => {
+    res.status(404).json({ error: 'API route not found' });
+  });
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({
